@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journey to My Love — Birthday Memory Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-sparkles" aria-hidden="true"></div>
+
+  <main class="app-shell">
+    <!-- Top Header & Actions -->
+    <header class="top-bar">
+      <div class="title-group">
+        <span class="pill-badge" id="occasionBadge">🎂 Birthday Quest</span>
+        <h1 id="gameTitle">Road to <span id="headerGfName">My Love</span></h1>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="peekBtn" title="Quick 2s peek at remaining cards" aria-label="Peek cards">
+          <span>👀</span><span class="btn-label">Peek</span>
+        </button>
+        <button class="icon-btn" id="soundBtn" title="Toggle cute sound effects" aria-label="Toggle sound">
+          <span id="soundIcon">🔊</span><span class="btn-label">Sound</span>
+        </button>
+        <button class="icon-btn" id="customizeBtn" title="Personalize names, look & birthday note" aria-label="Customize gift">
+          <span>🎀</span><span class="btn-label">Customize</span>
+        </button>
+        <button class="primary-btn" id="restartBtn">
+          <span>✨</span> New Game
+        </button>
+      </div>
+    </header>
+
+    <!-- Cute Level XP Journey Track -->
+    <section class="journey-card" aria-label="Level XP journey progress">
+      <div class="journey-meta">
+        <div class="level-chip">
+          <span class="level-badge" id="levelBadge">LVL 1</span>
+          <span class="level-name" id="levelTitle">Leaving Home with Flowers</span>
+        </div>
+        <div class="xp-readout">
+          <span id="xpText">0 / 1800 XP</span>
+          <span class="combo-pill hidden" id="comboPill">🔥 2x Combo!</span>
+        </div>
+      </div>
+
+      <!-- Visual Road where Cute Boy walks to Girlfriend -->
+      <div class="journey-stage" id="journeyStage">
+        <!-- Decorative clouds & sky -->
+        <div class="stage-clouds" aria-hidden="true">
+          <span class="cloud c1">☁️</span>
+          <span class="cloud c2">☁️</span>
+          <span class="cloud c3">✨</span>
+        </div>
+
+        <!-- Milestone markers along the path -->
+        <div class="milestones" aria-hidden="true">
+          <div class="milestone" style="left: 16.6%" data-lvl="2" title="Level 2"><span>🌷</span></div>
+          <div class="milestone" style="left: 33.3%" data-lvl="3" title="Level 3"><span>🧋</span></div>
+          <div class="milestone" style="left: 50%" data-lvl="4" title="Level 4"><span>🍰</span></div>
+          <div class="milestone" style="left: 66.6%" data-lvl="5" title="Level 5"><span>💌</span></div>
+          <div class="milestone" style="left: 83.3%" data-lvl="6" title="Level 6"><span>💖</span></div>
+        </div>
+
+        <!-- XP Progress Track -->
+        <div class="xp-track">
+          <div class="xp-fill" id="xpFill"></div>
+        </div>
+
+        <!-- Walking Cute Boy Avatar -->
+        <div class="walker boy-walker" id="boyWalker">
+          <div class="speech-bubble" id="boySpeech">On my way! 💐</div>
+          <div class="avatar-svg" id="boyAvatarContainer"></div>
+          <span class="avatar-tag" id="boyTag">Me</span>
+        </div>
+
+        <!-- Waiting Cute Girlfriend Avatar -->
+        <div class="walker gf-walker" id="gfWalker">
+          <div class="speech-bubble gf-bubble" id="gfSpeech">Hurry cutie~ 💕</div>
+          <div class="avatar-svg" id="gfAvatarContainer"></div>
+          <span class="avatar-tag" id="gfTag">My Love</span>
+        </div>
+
+        <!-- Reunion Heart Burst -->
+        <div class="reunion-hearts hidden" id="reunionHearts" aria-hidden="true">
+          <span>💖</span><span>🎉</span><span>💕</span><span>🌸</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact Stats Strip -->
+    <section class="stats-strip" aria-label="Game stats">
+      <div class="stat-pill">
+        <span class="stat-label">Pairs</span>
+        <strong id="pairsStat">0 / 18</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Moves</span>
+        <strong id="movesStat">0</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Time</span>
+        <strong id="timerStat">0:00</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-label">Best Combo</span>
+        <strong id="bestComboStat">0x</strong>
+      </div>
+    </section>
+
+    <!-- 6x6 Memory Card Grid -->
+    <section class="board-wrap">
+      <div class="memory-grid" id="memoryGrid" role="grid" aria-label="6 by 6 memory card grid"></div>
+    </section>
+  </main>
+
+  <!-- Floating XP / Level Up Toast Container -->
+  <div class="toast-layer" id="toastLayer" aria-live="polite"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Victory / Birthday Card Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryHeading">
+    <div class="modal-card victory-card">
+      <button class="modal-close" id="closeVictoryBtn" aria-label="Close">✕</button>
+      <div class="victory-scene" id="victoryScene">
+        <div class="reunion-pair">
+          <div id="victoryBoySvg"></div>
+          <div class="hug-heart">💖</div>
+          <div id="victoryGfSvg"></div>
+        </div>
+      </div>
+      <span class="pill-badge">🎉 Level Max • Reunited!</span>
+      <h2 id="victoryHeading">Happy Birthday, <span id="victoryGfName">My Love</span>!</h2>
+      <div class="love-letter-box">
+        <p id="victoryMessage">
+          I know you must be annoyed as this game was very tough for you but I love you. I love you so much and I am sorry that this game was so tough. Happy birthday baby. You are my doll and I am so grateful for you. Your smile and khi khi. Your lovely heart and kindess. The way you care, experiencing it is a blessing. This day was a blessing. I love you and happy birthday. Kisses
+        </p>
+        <div class="gift-voucher hidden" id="victoryVoucherWrap">
+          <span class="voucher-label">🎁 Secret Birthday Gift:</span>
+          <strong id="victoryVoucherText"></strong>
+        </div>
+        <p class="letter-signoff">— With love, <span id="victoryBoyName">Me</span> 💖</p>
+      </div>
+
+      <div class="victory-stats">
+        <div><span>Moves</span><strong id="finalMoves">0</strong></div>
+        <div><span>Time</span><strong id="finalTime">0:00</strong></div>
+        <div><span>Total XP</span><strong id="finalXp">1800</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="primary-btn" id="playAgainBtn">✨ Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gift Customizer Modal -->
+  <div class="modal-backdrop hidden" id="customizeModal" role="dialog" aria-modal="true" aria-labelledby="customHeading">
+    <div class="modal-card custom-card">
+      <button class="modal-close" id="closeCustomBtn" aria-label="Close">✕</button>
+      <h2 id="customHeading">🎀 Customize Your Birthday Gift</h2>
+      <p class="modal-subtitle">Personalize the couple, names, and your secret birthday message!</p>
+
+      <form id="customizeForm" class="custom-form">
+        <div class="form-row">
+          <label>
+            <span>Boy's Name</span>
+            <input type="text" id="inputBoyName" maxlength="18" placeholder="e.g. Alex" />
+          </label>
+          <label>
+            <span>Girlfriend's Name</span>
+            <input type="text" id="inputGfName" maxlength="18" placeholder="e.g. Mia" />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span>Boy's Hair & Shirt</span>
+            <div class="picker-pair">
+              <select id="inputBoyHair">
+                <option value="#3b2f2f">Dark Brown</option>
+                <option value="#1f1f29">Black</option>
+                <option value="#a86434">Chestnut</option>
+                <option value="#e2b354">Blonde</option>
+                <option value="#d46a4c">Ginger</option>
+              </select>
+              <input type="color" id="inputBoyShirt" value="#6ec6ff" title="Shirt color" />
+            </div>
+          </label>
+          <label>
+            <span>Girlfriend's Hair & Dress</span>
+            <div class="picker-pair">
+              <select id="inputGfHair">
+                <option value="#4a2e2b">Dark Brown</option>
+                <option value="#1f1f29">Black</option>
+                <option value="#b86b35">Auburn</option>
+                <option value="#f0c869">Blonde</option>
+                <option value="#ff8db8">Pastel Pink</option>
+              </select>
+              <input type="color" id="inputGfDress" value="#ff7aa2" title="Dress color" />
+            </div>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span>Boy Skin Tone</span>
+            <select id="inputBoySkin">
+              <option value="#ffe0cc">Porcelain Peach</option>
+              <option value="#f6c7a6">Warm Ivory</option>
+              <option value="#df9f74">Golden Tan</option>
+              <option value="#b5744c">Warm Caramel</option>
+              <option value="#7a4930">Deep Espresso</option>
+            </select>
+          </label>
+          <label>
+            <span>Girlfriend Skin Tone</span>
+            <select id="inputGfSkin">
+              <option value="#ffe0cc">Porcelain Peach</option>
+              <option value="#f6c7a6">Warm Ivory</option>
+              <option value="#df9f74">Golden Tan</option>
+              <option value="#b5744c">Warm Caramel</option>
+              <option value="#7a4930">Deep Espresso</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="full-width">
+          <span>Birthday Note (shown when she wins!)</span>
+          <textarea id="inputMessage" rows="5" maxlength="1000" placeholder="Write a sweet birthday message..."></textarea>
+        </label>
+
+        <label class="full-width">
+          <span>Optional Gift Voucher / Surprise (e.g. "Dinner at your favorite sushi spot 🍣")</span>
+          <input type="text" id="inputVoucher" maxlength="90" placeholder="Leave blank if none" />
+        </label>
+
+        <div class="modal-actions custom-actions">
+          <button type="button" class="secondary-btn" id="copyShareLinkBtn">🔗 Copy Shareable Gift Link</button>
+          <button type="submit" class="primary-btn">💖 Save & Apply</button>
+        </div>
+        <p class="share-status" id="shareStatus"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
